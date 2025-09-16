@@ -1,3 +1,4 @@
+using Azure.Data.Tables;
 using Microsoft.EntityFrameworkCore;
 using TrilhaNetAzureDesafio.Context;
 
@@ -6,6 +7,17 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddDbContext<RHContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ConexaoPadrao")));
+builder.Services.AddScoped<TableClient>(sp =>
+{
+    var configuration = sp.GetRequiredService<IConfiguration>();
+    var connectionString = configuration.GetValue<string>("ConnectionStrings:AzureStorageConnectionString");
+    var tableName = configuration.GetValue<string>("ConnectionStrings:AzureTableName");
+
+    var serviceClient = new TableServiceClient(connectionString);
+    var tableClient = serviceClient.GetTableClient(tableName);
+    tableClient.CreateIfNotExists();
+    return tableClient;
+});
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
