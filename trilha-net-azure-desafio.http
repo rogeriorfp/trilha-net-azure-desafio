@@ -1,0 +1,41 @@
+﻿@trilha_net_azure_desafio_HostAddress = https://localhost:7090
+
+# @name funcionario
+
+POST {{trilha_net_azure_desafio_HostAddress}}/funcionario
+Content-Type: application/json
+
+{
+  "nome": "Nome funcionario",
+  "endereco": "Rua 1234",
+  "ramal": "1234",
+  "emailProfissional": "email@email.com",
+  "departamento": "TI",
+  "salario": 1000,
+  "dataAdmissao": "2022-06-23T02:58:36.345Z"
+}
+
+###
+
+GET {{trilha_net_azure_desafio_HostAddress}}/funcionario/{{funcionario.response.body.$.id}}
+
+###
+
+PUT {{trilha_net_azure_desafio_HostAddress}}/funcionario/{{funcionario.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "nome": "Nome Atualizado",
+  "endereco": "Rua 5678",
+  "ramal": "123456",
+  "emailProfissional": "novoemail@email.com",
+  "departamento": "TI",
+  "salario": 1200
+}
+
+###
+
+DELETE {{trilha_net_azure_desafio_HostAddress}}/funcionario/{{funcionario.response.body.$.id}}
+
+###
+
