@@ -18,67 +18,62 @@ public class FuncionarioController : ControllerBase
         this.tableClient = tableClient;
     }
 
-    [HttpGet("{id}")]
-    public IActionResult ObterPorId(int id)
-    {
-        var funcionario = _context.Funcionarios.Find(id);
+    [HttpGet("{id:int}")]
+    public IActionResult ObterPorId(int id) =>
+        _context.Funcionarios.Find(id) is Funcionario funcionario ?
+            Ok(funcionario) :
+            NotFound();
 
-        if (funcionario == null)
-            return NotFound();
-
-        return Ok(funcionario);
-    }
 
     [HttpPost]
     public IActionResult Criar(Funcionario funcionario)
     {
         _context.Funcionarios.Add(funcionario);
-        // TODO: Chamar o método SaveChanges do _context para salvar no Banco SQL
+        _context.SaveChanges();
 
-        var funcionarioLog = new FuncionarioLog(funcionario, TipoAcao.Inclusao, funcionario.Departamento, Guid.NewGuid().ToString());
+        var funcionarioLog = new FuncionarioLog(funcionario, TipoAcao.Inclusao, funcionario.Departamento, Guid.CreateVersion7().ToString());
 
-        // TODO: Chamar o método UpsertEntity para salvar no Azure Table
-
+        tableClient.UpsertEntity(funcionarioLog);
         return CreatedAtAction(nameof(ObterPorId), new { id = funcionario.Id }, funcionario);
     }
 
-    [HttpPut("{id}")]
+    [HttpPut("{id:int}")]
     public IActionResult Atualizar(int id, Funcionario funcionario)
     {
         var funcionarioBanco = _context.Funcionarios.Find(id);
 
-        if (funcionarioBanco == null)
+        if (funcionarioBanco is null)
             return NotFound();
 
         funcionarioBanco.Nome = funcionario.Nome;
         funcionarioBanco.Endereco = funcionario.Endereco;
-        // TODO: As propriedades estão incompletas
+        funcionarioBanco.Departamento = funcionario.Departamento;
+        funcionarioBanco.Ramal = funcionario.Ramal;
+        funcionarioBanco.Salario = funcionario.Salario;
+        funcionarioBanco.EmailProfissional = funcionario.EmailProfissional;
 
-        // TODO: Chamar o método de Update do _context.Funcionarios para salvar no Banco SQL
         _context.SaveChanges();
 
-        var funcionarioLog = new FuncionarioLog(funcionarioBanco, TipoAcao.Atualizacao, funcionarioBanco.Departamento, Guid.NewGuid().ToString());
+        var funcionarioLog = new FuncionarioLog(funcionarioBanco, TipoAcao.Atualizacao, funcionarioBanco.Departamento, Guid.CreateVersion7().ToString());
 
-        // TODO: Chamar o método UpsertEntity para salvar no Azure Table
-
+        tableClient.UpsertEntity(funcionarioLog);
         return Ok();
     }
 
-    [HttpDelete("{id}")]
+    [HttpDelete("{id:int}")]
     public IActionResult Deletar(int id)
     {
         var funcionarioBanco = _context.Funcionarios.Find(id);
 
-        if (funcionarioBanco == null)
+        if (funcionarioBanco is null)
             return NotFound();
 
-        // TODO: Chamar o método de Remove do _context.Funcionarios para salvar no Banco SQL
+        _context.Funcionarios.Remove(funcionarioBanco);
         _context.SaveChanges();
 
-        var funcionarioLog = new FuncionarioLog(funcionarioBanco, TipoAcao.Remocao, funcionarioBanco.Departamento, Guid.NewGuid().ToString());
+        var funcionarioLog = new FuncionarioLog(funcionarioBanco, TipoAcao.Remocao, funcionarioBanco.Departamento, Guid.CreateVersion7().ToString());
 
-        // TODO: Chamar o método UpsertEntity para salvar no Azure Table
-
+        tableClient.UpsertEntity(funcionarioLog);
         return NoContent();
     }
 }

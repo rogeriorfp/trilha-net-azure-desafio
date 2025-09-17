@@ -8,16 +8,16 @@ namespace TrilhaNetAzureDesafio.Models
     {
         public FuncionarioLog() { }
 
-        public FuncionarioLog(Funcionario funcionario, TipoAcao tipoAcao, string partitionKey, string rowKey)
+        public FuncionarioLog(Funcionario funcionario, TipoAcao tipoAcao, string partitionKey, string rowKey) :
+            base(funcionario.Id,
+                funcionario.Nome,
+                funcionario.Endereco,
+                funcionario.Ramal,
+                funcionario.EmailProfissional,
+                funcionario.Departamento,
+                funcionario.Salario,
+                funcionario.DataAdmissao)
         {
-            base.Id = funcionario.Id;
-            base.Nome = funcionario.Nome;
-            base.Endereco = funcionario.Endereco;
-            base.Ramal = funcionario.Ramal;
-            base.EmailProfissional = funcionario.EmailProfissional;
-            base.Departamento = funcionario.Departamento;
-            base.Salario = funcionario.Salario;
-            base.DataAdmissao = funcionario.DataAdmissao;
             TipoAcao = tipoAcao;
             JSON = JsonSerializer.Serialize(funcionario);
             PartitionKey = partitionKey;
